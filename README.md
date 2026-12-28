@@ -12,9 +12,11 @@ then, call the binary with the "run" argument to run the code.
 ```
 
 ## Controls
-W - Move up
-A - Move left
-S - Move down
-D - Move right
-Q - Zoom out
-E - Zoom in
+- W - Move up
+- A - Move left
+- S - Move down
+- D - Move right
+- Q - Zoom out
+- E - Zoom in
+- Z - Decrease iteration count
+- X - Increase iteration count
