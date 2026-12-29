@@ -20,3 +20,4 @@ then, call the binary with the "run" argument to run the code.
 - E - Zoom in
 - Z - Decrease iteration count
 - X - Increase iteration count
+- H - Toggle Help Screen

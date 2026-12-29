@@ -1,9 +1,11 @@
 #include "raylib.h"
 
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 bool quitGame = false;
+bool helpScreen = false;
 const int windowWidth = 400;
 const int windowHeight = 400;
 
@@ -18,6 +20,17 @@ typedef struct {
 	double zoom;
 	int iterations;
 } State;
+
+typedef struct {
+	char* helpLines[10];
+	int length;
+	int capacity;
+} HelpLines;
+
+HelpLines
+create_helpLines(void) {
+	return (HelpLines){.helpLines = {0}, .length = 0, .capacity = 0};
+}
 
 Color
 get_color(int count) {
@@ -96,6 +109,25 @@ create_image(State* state) {
 }
 
 void
+add_help_line(HelpLines* hl, char* help_line) {
+	if (hl->length == hl->capacity) raise(12345);
+	hl->helpLines[hl->length++] = help_line;
+}
+
+void
+populate_help_lines(HelpLines* hl) {
+	add_help_line(hl, "W - Move up");
+	add_help_line(hl, "S - Move down");
+	add_help_line(hl, "A - Move left");
+	add_help_line(hl, "D - Move right");
+	add_help_line(hl, "E - Zoom in");
+	add_help_line(hl, "Q - Zoom out");
+	add_help_line(hl, "Z - Decrease iterations");
+	add_help_line(hl, "X - Increase iterations");
+	add_help_line(hl, "H - Toggle help screen");
+}
+
+void
 handle_input(State* state) {
 	int key;
 	do {
@@ -123,6 +155,7 @@ handle_input(State* state) {
 			if (state->iterations <= 0) { state->iterations = 1; }
 			break;
 		case (KEY_X): state->iterations++; break;
+		case (KEY_H): helpScreen = !helpScreen; break;
 		}
 	} while (key != 0);
 }
@@ -131,6 +164,9 @@ int
 main(void) {
 	InitWindow(windowWidth, windowHeight, "Mandlebrot Set");
 	SetWindowMonitor(0);
+
+	HelpLines hl = create_helpLines();
+	populate_help_lines(&hl);
 
 	State state = {
 	    .texture = {0},
@@ -147,24 +183,32 @@ main(void) {
 		BeginDrawing();
 		ClearBackground(BLACK);
 
-		if (complex_equal(state.origin, previous_origin) &&
-		    state.zoom == previous_zoom &&
-		    state.iterations == previous_iters) {
-			DrawTexture(state.texture, 0, 0, WHITE);
+		if (helpScreen) {
+			for (int i = 0; i < hl.length; i++) {
+				DrawText(hl.helpLines[i], 5, 5 + 25 * i, 20,
+				         WHITE);
+			}
 		} else {
-			UnloadTexture(state.texture);
-			create_image(&state);
-			previous_origin = state.origin;
-			previous_zoom = state.zoom;
-			previous_iters = state.iterations;
-			printf("Zoom: %f\n", state.zoom);
+			if (complex_equal(state.origin, previous_origin) &&
+			    state.zoom == previous_zoom &&
+			    state.iterations == previous_iters) {
+				DrawTexture(state.texture, 0, 0, WHITE);
+			} else {
+				UnloadTexture(state.texture);
+				create_image(&state);
+				previous_origin = state.origin;
+				previous_zoom = state.zoom;
+				previous_iters = state.iterations;
+				printf("Zoom: %f\n", state.zoom);
+			}
+
+			char* iter_count = malloc(5);
+			snprintf(iter_count, 4, "%d", state.iterations);
+			DrawText(iter_count, 5, 25, 20, WHITE);
+
+			DrawFPS(5, 5);
 		}
 
-		char* iter_count = malloc(5);
-		snprintf(iter_count, 4, "%d", state.iterations);
-		DrawText(iter_count, 5, 25, 20, WHITE);
-
-		DrawFPS(5, 5);
 		EndDrawing();
 
 		handle_input(&state);
